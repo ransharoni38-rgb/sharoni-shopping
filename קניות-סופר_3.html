@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>🛒 רשימת קניות משפחת שרוני</title>
+<style>
+  :root{--bg:#f5f4f0;--card:#fff;--text:#1a1a1a;--muted:#888;--border:#e0ddd6;--accent:#2d6a4f;--accent-light:#d8f3dc;--accent-text:#1b4332;--danger:#e63946;--done-text:#aaa;--radius-sm:8px}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;background:var(--bg);font-family:-apple-system,'Segoe UI',sans-serif}
+  body{display:flex;flex-direction:column;max-width:480px;margin:0 auto}
+
+  /* Name screen */
+  .name-screen{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;z-index:100;max-width:480px;margin:0 auto}
+  .name-screen .emoji{font-size:52px;margin-bottom:16px}
+  .name-screen h2{font-size:22px;font-weight:700;margin-bottom:8px;color:var(--text);text-align:center}
+  .name-screen p{font-size:14px;color:var(--muted);margin-bottom:24px;text-align:center;line-height:1.5}
+  .name-screen input{width:100%;height:48px;padding:0 16px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:16px;background:var(--card);color:var(--text);font-family:inherit;outline:none;text-align:center;margin-bottom:12px}
+  .name-screen input:focus{border-color:var(--accent)}
+  .name-screen button{width:100%;height:48px;background:var(--accent);color:white;border:none;border-radius:var(--radius-sm);font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
+
+  /* Header */
+  .header{background:var(--accent);color:white;padding:14px 20px 10px;position:sticky;top:0;z-index:10}
+  .header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .header h1{font-size:18px;font-weight:700}
+  .header-sub{font-size:12px;opacity:.72;margin-top:1px}
+  .user-tag{font-size:12px;opacity:.85;background:rgba(255,255,255,.15);padding:4px 10px;border-radius:99px}
+  .progress-wrap{background:rgba(255,255,255,.25);border-radius:99px;height:5px}
+  .progress-fill{background:white;height:5px;border-radius:99px;transition:width .4s ease}
+  .header-stats{display:flex;gap:14px;margin-top:6px;align-items:center}
+  .header-stats span{font-size:12px;opacity:.85}
+  .header-stats strong{font-weight:700}
+  .sync-dot{width:8px;height:8px;border-radius:50%;background:#4ade80;display:inline-block;margin-right:4px;flex-shrink:0}
+  .sync-dot.syncing{background:#fbbf24;animation:pulse 1s infinite}
+  .sync-dot.error{background:#f87171}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+  /* Add section */
+  .add-section{background:var(--card);border-bottom:1px solid var(--border);padding:12px 16px}
+  .add-row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+  .add-row:last-child{margin-bottom:0}
+  input[type=text],select,input[type=number]{background:var(--bg);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:0 12px;height:44px;font-size:15px;color:var(--text);font-family:inherit;width:100%;outline:none;-webkit-appearance:none}
+  input[type=text]:focus,select:focus,input[type=number]:focus{border-color:var(--accent)}
+  input[type=number]{width:64px;flex-shrink:0;text-align:center;padding:0 6px}
+  .add-btn{height:44px;background:var(--accent);color:white;border:none;border-radius:var(--radius-sm);font-size:22px;padding:0 16px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:700;transition:opacity .15s}
+  .add-btn:active{opacity:.75}
+
+  /* Cat filter */
+  .cat-filter{background:var(--card);border-bottom:1px solid var(--border);padding:8px 16px;display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .cat-filter::-webkit-scrollbar{display:none}
+  .cat-pill{flex-shrink:0;height:32px;padding:0 12px;border:1.5px solid var(--border);border-radius:99px;background:transparent;font-size:12px;color:var(--muted);cursor:pointer;font-family:inherit;white-space:nowrap;transition:all .15s;display:flex;align-items:center;gap:5px}
+  .cat-pill.active{background:var(--accent);border-color:var(--accent);color:white;font-weight:600}
+  .pill-count{background:var(--accent-light);color:var(--accent-text);border-radius:99px;padding:1px 6px;font-size:10px;font-weight:700}
+  .cat-pill.active .pill-count{background:rgba(255,255,255,.3);color:white}
+
+  /* Status filter */
+  .status-filter{display:flex;gap:6px;padding:8px 16px;background:var(--bg);border-bottom:1px solid var(--border)}
+  .status-tab{flex:1;height:32px;border:1.5px solid var(--border);border-radius:99px;background:var(--card);font-size:13px;color:var(--muted);cursor:pointer;font-family:inherit;transition:all .15s}
+  .status-tab.active{background:var(--accent);border-color:var(--accent);color:white;font-weight:600}
+
+  /* List */
+  .list{flex:1;overflow-y:auto;padding:12px 16px 100px}
+  .cat-section{margin-bottom:14px}
+  .cat-header{display:flex;align-items:center;gap:8px;padding:4px 0 6px;border-bottom:1.5px solid var(--border);margin-bottom:6px}
+  .cat-emoji{font-size:18px}
+  .cat-name{font-size:13px;font-weight:600;color:var(--muted);flex:1}
+  .cat-badge{background:var(--accent-light);color:var(--accent-text);font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px}
+  .item{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:var(--radius-sm);padding:11px 10px;margin-bottom:6px;border:1px solid var(--border);transition:opacity .2s}
+  .item.done{opacity:.5}
+  .check-btn{width:26px;height:26px;border-radius:50%;border:2px solid var(--border);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;font-size:14px;color:white}
+  .check-btn.done{background:var(--accent);border-color:var(--accent)}
+  .item-info{flex:1;min-width:0}
+  .item-name{font-size:15px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item-name.done{text-decoration:line-through;color:var(--done-text)}
+  .item-cat-tag{font-size:11px;color:var(--muted);margin-top:2px}
+  .item-by{font-size:10px;color:var(--accent-text);background:var(--accent-light);border-radius:4px;padding:1px 5px;display:inline-block;margin-top:2px}
+  .qty-ctrl{display:flex;align-items:center;gap:4px;flex-shrink:0}
+  .qty-btn{width:28px;height:28px;border:1.5px solid var(--border);border-radius:50%;background:var(--bg);font-size:16px;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .1s}
+  .qty-btn:active{background:var(--border)}
+  .qty-display{font-size:14px;font-weight:700;min-width:26px;text-align:center;color:var(--text);line-height:1.2}
+  .qty-unit{font-size:10px;font-weight:400;color:var(--muted);display:block}
+  .del-btn{width:28px;height:28px;border:none;background:transparent;cursor:pointer;color:#ccc;font-size:16px;display:flex;align-items:center;justify-content:center;border-radius:50%;flex-shrink:0;transition:all .15s}
+  .del-btn:active{color:var(--danger);background:#ffeaea}
+
+  .empty{text-align:center;padding:60px 20px;color:var(--muted)}
+  .empty .big{font-size:48px;margin-bottom:12px}
+  .empty p{font-size:16px;line-height:1.5}
+
+  .bottom-bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;padding:10px 16px 20px;background:linear-gradient(to top,var(--bg) 70%,transparent)}
+  .clear-btn{width:100%;height:46px;background:white;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;color:var(--muted);cursor:pointer;font-family:inherit;transition:all .15s}
+  .clear-btn:active{background:var(--bg)}
+  .clear-btn:disabled{opacity:.4}
+
+  .toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#1a1a1a;color:white;padding:8px 18px;border-radius:99px;font-size:13px;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none;z-index:100}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<div class="name-screen" id="name-screen">
+  <div class="emoji">🛒</div>
+  <h2>רשימת קניות<br>משפחת שרוני</h2>
+  <p>הכנס את שמך כדי שנדע<br>מי הוסיף כל מוצר</p>
+  <input type="text" id="name-inp" placeholder="השם שלך..." autocomplete="off" maxlength="20" />
+  <button onclick="setName()">כניסה לרשימה</button>
+</div>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <h1>🛒 רשימת קניות</h1>
+      <div class="header-sub">משפחת שרוני</div>
+    </div>
+    <div class="user-tag" id="user-tag"></div>
+  </div>
+  <div class="progress-wrap"><div class="progress-fill" id="progress" style="width:0%"></div></div>
+  <div class="header-stats">
+    <span class="sync-dot" id="sync-dot"></span>
+    <span>סה״כ: <strong id="stat-total">0</strong></span>
+    <span>✅ <strong id="stat-done">0</strong></span>
+    <span>⏳ <strong id="stat-left">0</strong></span>
+  </div>
+</div>
+
+<div class="add-section">
+  <div class="add-row">
+    <input type="text" id="item-input" placeholder="שם המוצר — מסווג אוטומטית..." autocomplete="off" />
+    <button class="add-btn" onclick="addItem()">+</button>
+  </div>
+  <div class="add-row">
+    <input type="number" id="qty-input" value="1" min="1" max="99" style="width:64px;flex-shrink:0" />
+    <select id="unit-select">
+      <option>יח'</option><option>ק"ג</option><option>גר'</option>
+      <option>ל'</option><option>מ"ל</option><option>חבילה</option>
+    </select>
+  </div>
+</div>
+
+<div class="cat-filter" id="cat-filter"></div>
+<div class="status-filter">
+  <button class="status-tab active" onclick="setStatus('all')" data-s="all">הכל</button>
+  <button class="status-tab" onclick="setStatus('active')" data-s="active">נותרו</button>
+  <button class="status-tab" onclick="setStatus('done')" data-s="done">נסמנו</button>
+</div>
+
+<div class="list" id="list"></div>
+<div class="toast" id="toast"></div>
+<div class="bottom-bar">
+  <button class="clear-btn" id="clear-btn" onclick="clearDone()">🗑 נקה מוצרים שנסמנו</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.11.0/firebase-app-compat.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.11.0/firebase-database-compat.min.js"></script>
+<script>
+// ── Firebase config ───────────────────────────────────────────
+const firebaseConfig = {
+  apiKey: "AIzaSyD-placeholder-not-needed-for-rtdb",
+  authDomain: "sharoni-shopping.firebaseapp.com",
+  databaseURL: "https://sharoni-shopping-default-rtdb.firebaseio.com",
+  projectId: "sharoni-shopping",
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const listRef = db.ref('shopping/items');
+
+// ── Classifier ────────────────────────────────────────────────
+const CATS = {
+  'פירות וירקות':     {em:'🥦',keys:['תפוח','תפוז','בננה','ענב','ענבים','תות','תותים','אבטיח','מלון','אגס','שזיף','מנגו','קיווי','רימון','לימון','תמר','אננס','אפרסק','דובדבן','משמש','פרי','ירק','ירקות','עגבניה','עגבניות','מלפפון','חסה','גזר','בצל','שום','פלפל','ברוקולי','כרובית','כרוב','תרד','סלרי','כרישה','שומר','סלק','לפת','צנון','תפוח אדמה','בטטה','דלעת','קישוא','חציל','אפונה','שעועית','תירס','פטרייה','פטריות','אבוקדו','נענע','פטרוזיליה','כוסברה','בזיליקום','רוקט','ארטישוק','אספרגוס']},
+  'מוצרי חלב וביצים':{em:'🥛',keys:['חלב','גבינה','גבינות','יוגורט','קוטג','שמנת','חמאה','מרגרינה','ביצה','ביצים','לבן','בולגרית','פטה','עמק','ריקוטה','מוצרלה','פרמזן','קשקבל','אמנטל','גאודה','שמנת חמוצה']},
+  'בשר ודגים':        {em:'🥩',keys:['עוף','חזה עוף','שניצל','כבד','פרגית','ירך','כנף','כנפיים','הודו','בשר','בקר','כבש','טלה','סטייק','אנטריקוט','פילה','צלעות','קבב','המבורגר','נקניק','נקניקיות','סלמי','פסטרמה','דג','דגים','סלמון','טונה','בורי','לוקוס','מקרל','הליבוט','פורל','שרימפס','קלמרי','בשר טחון']},
+  'לחם ומאפים':       {em:'🍞',keys:['לחם','פיתה','פיתות','בגט','לחמנייה','לחמניות','חלה','טוסט','קרואסון','מאפה','בורקס','בורקסים','עוגה','עוגות','עוגיות','קוקיות','ביסקוויט','דונאט','בייגל','בייגלה','קרקר','מצה','מצות','לחם שיפון','רול']},
+  'שימורים ויבשים':   {em:'🥫',keys:['שימור','שימורים','חומוס','טחינה','רסק','קטשופ','מיונז','חרדל','רוטב','שמן','שמן זית','חומץ','דבש','ריבה','מרמלדה','פסטה','ספגטי','אטריות','אורז','קינואה','כוסמת','עדשים','גריסים','שיבולת שועל','קמח','סוכר','מלח','אבקת אפייה','קקאו','שקדים','אגוזים','צימוקים','פתיתים','קוסקוס','בורגול','שמרים']},
+  'קפואים':           {em:'🧊',keys:['קפוא','קפואים','ארטיק','גלידה','פיצה קפואה','שניצל קפוא','ירקות קפואים','פירות קפואים','דגים קפואים','עוף קפוא','בצק קפוא','וופל','סורבה']},
+  'מוצרי ניקיון':     {em:'🧼',keys:['אבקת כביסה','נוזל כביסה','מרכך','כביסה','נייר טואלט','ממחטות','מגבות נייר','שקיות אשפה','שקיות','סבון','סבון כלים','ספוג','ספוגים','מטאטא','מגב','דטרגנט','סחבה','חומר ניקיון','אקונומיקה','נוזל רצפות']},
+  'משקאות':           {em:'🧃',keys:['מים','מים מינרלים','סודה','קולה','ספרייט','פנטה','מיץ','מיצים','עסיס','נקטר','לימונדה','תה','קפה','נס קפה','שייק','אנרגיה','רד בול','בירה','יין','ערק','גזוז','טוניק']},
+  'חטיפים וממתקים':   {em:'🍫',keys:['שוקולד','כדורי שוקולד','במבה','ביסלי','פרינגלס','צ\'יפס','קורנפלקס','גרנולה','מוסלי','חטיף','חטיפים','ממתק','ממתקים','סוכריות','מסטיק','הלבה','חלבה','פופקורן','שוקולד לבן','קינדר','פרה','אוראו','מילקי']},
+  'תבלינים ורטבים':   {em:'🧂',keys:['מלח','פלפל שחור','פפריקה','כמון','כורכום','קינמון','אורגנו','בזיליקום','תימין','רוזמרין','עלי דפנה','זעתר','הל','קארי','תבלין','תבלינים','אבקת מרק','ציר','רוטב סויה','טבסקו','סמבל','שמן שומשום','חמאת בוטנים','טחינה גולמית']},
+  'בריאות וטיפוח':    {em:'🧴',keys:['שמפו','מרכך שיער','ג\'ל','ספריי שיער','קרם','קרם פנים','קרם גוף','דאודורנט','סבון ידיים','משחת שיניים','מברשת שיניים','חוט דנטלי','תחבושות','פלסטר','אספירין','וויטמין','תוסף','קרם שמש','מסיר איפור','ספוג כותנה','צמר גפן']},
+  'מוצרי תינוקות':    {em:'🍼',keys:['חיתול','חיתולים','מגבוני תינוק','מגבונים','אבקת תינוק','מחית','מחיות','בקבוק תינוק','מוצץ','קרם תינוק','שמפו תינוק']}
+};
+function classify(n){
+  const lc=n.toLowerCase().trim();
+  for(const[cat,{keys}]of Object.entries(CATS))
+    for(const k of keys)if(lc.includes(k)||k.includes(lc)&&lc.length>=3)return cat;
+  for(const[cat,{keys}]of Object.entries(CATS))
+    for(const k of keys)if(k.startsWith(lc.slice(0,3))&&lc.length>=3)return cat;
+  return 'אחר';
+}
+function getEm(cat){return CATS[cat]?.em||'📦'}
+
+// ── State ─────────────────────────────────────────────────────
+let items=[];
+let catFilter='all';
+let statusFilter='all';
+let userName=localStorage.getItem('sharoni_name')||'';
+
+// ── Name screen ───────────────────────────────────────────────
+if(userName){
+  document.getElementById('name-screen').style.display='none';
+  document.getElementById('user-tag').textContent='👤 '+userName;
+  startListening();
+}
+document.getElementById('name-inp').addEventListener('keydown',e=>{if(e.key==='Enter')setName()});
+function setName(){
+  const v=document.getElementById('name-inp').value.trim();
+  if(!v)return;
+  userName=v;
+  localStorage.setItem('sharoni_name',v);
+  document.getElementById('name-screen').style.display='none';
+  document.getElementById('user-tag').textContent='👤 '+userName;
+  startListening();
+}
+
+// ── Firebase sync ─────────────────────────────────────────────
+function setSyncState(s){
+  const d=document.getElementById('sync-dot');
+  d.className='sync-dot'+(s==='syncing'?' syncing':s==='error'?' error':'');
+}
+
+function startListening(){
+  setSyncState('syncing');
+  listRef.on('value', snap=>{
+    const data=snap.val();
+    items=data?Object.values(data):[];
+    setSyncState('ok');
+    render();
+  }, ()=>setSyncState('error'));
+}
+
+// ── Actions ───────────────────────────────────────────────────
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+function addItem(){
+  const name=document.getElementById('item-input').value.trim();
+  if(!name){document.getElementById('item-input').focus();return}
+  const cat=classify(name);
+  const qty=parseInt(document.getElementById('qty-input').value)||1;
+  const unit=document.getElementById('unit-select').value;
+  const newRef=listRef.push();
+  newRef.set({id:newRef.key,name,cat,qty,unit,done:false,by:userName,ts:Date.now()});
+  document.getElementById('item-input').value='';
+  document.getElementById('qty-input').value='1';
+  document.getElementById('item-input').focus();
+  showToast(getEm(cat)+' סווג ל: '+cat);
+}
+document.getElementById('item-input').addEventListener('keydown',e=>{if(e.key==='Enter')addItem()});
+
+function toggle(id){
+  const it=items.find(i=>i.id===id);
+  if(it)listRef.child(id).update({done:!it.done});
+}
+function chQty(id,d){
+  const it=items.find(i=>i.id===id);
+  if(it)listRef.child(id).update({qty:Math.max(1,it.qty+d)});
+}
+function del(id){listRef.child(id).remove()}
+function clearDone(){
+  items.filter(i=>i.done).forEach(i=>listRef.child(i.id).remove());
+}
+
+function setCatFilter(cat){
+  catFilter=cat;
+  document.querySelectorAll('.cat-pill').forEach(b=>b.classList.toggle('active',b.dataset.cat===cat));
+  render();
+}
+function setStatus(s){
+  statusFilter=s;
+  document.querySelectorAll('.status-tab').forEach(b=>b.classList.toggle('active',b.dataset.s===s));
+  render();
+}
+
+function getVisible(){
+  let v=items;
+  if(statusFilter==='active')v=v.filter(i=>!i.done);
+  if(statusFilter==='done')v=v.filter(i=>i.done);
+  if(catFilter!=='all')v=v.filter(i=>i.cat===catFilter);
+  return v;
+}
+
+function renderCatFilter(){
+  let base=items;
+  if(statusFilter==='active')base=base.filter(i=>!i.done);
+  if(statusFilter==='done')base=base.filter(i=>i.done);
+  const used=[...new Set(base.map(i=>i.cat))];
+  let html=`<button class="cat-pill${catFilter==='all'?' active':''}" data-cat="all" onclick="setCatFilter('all')">🛒 הכל <span class="pill-count">${base.length}</span></button>`;
+  used.forEach(cat=>{
+    const count=base.filter(i=>i.cat===cat).length;
+    html+=`<button class="cat-pill${catFilter===cat?' active':''}" data-cat="${cat}" onclick="setCatFilter('${cat}')">${getEm(cat)} ${cat} <span class="pill-count">${count}</span></button>`;
+  });
+  document.getElementById('cat-filter').innerHTML=html;
+}
+
+function render(){
+  const total=items.length,done=items.filter(i=>i.done).length;
+  document.getElementById('stat-total').textContent=total;
+  document.getElementById('stat-done').textContent=done;
+  document.getElementById('stat-left').textContent=total-done;
+  document.getElementById('progress').style.width=total?Math.round(done/total*100)+'%':'0%';
+  document.getElementById('clear-btn').disabled=!done;
+  renderCatFilter();
+  const vis=getVisible();
+  const list=document.getElementById('list');
+  if(!vis.length){
+    const msg=catFilter!=='all'?'אין מוצרים בקטגוריה זו'
+      :statusFilter==='done'?'עוד לא סימנת מוצרים'
+      :statusFilter==='active'?'כל המוצרים נסמנו! 🎉'
+      :'הרשימה ריקה — הוסף מוצרים למעלה';
+    list.innerHTML=`<div class="empty"><div class="big">${catFilter!=='all'?getEm(catFilter):statusFilter==='done'?'✅':'🛍️'}</div><p>${msg}</p></div>`;
+    return;
+  }
+  const byCat={};
+  vis.forEach(it=>{(byCat[it.cat]=byCat[it.cat]||[]).push(it)});
+  let html='';
+  for(const[cat,ci]of Object.entries(byCat)){
+    const em=getEm(cat);
+    const rem=ci.filter(i=>!i.done).length;
+    html+=`<div class="cat-section">
+      <div class="cat-header">
+        <span class="cat-emoji">${em}</span>
+        <span class="cat-name">${cat}</span>
+        <span class="cat-badge">${rem>0?rem+' נותרו':'✓ הושלם'}</span>
+      </div>`;
+    ci.forEach(it=>{
+      html+=`<div class="item${it.done?' done':''}">
+        <button class="check-btn${it.done?' done':''}" onclick="toggle('${it.id}')">${it.done?'✓':''}</button>
+        <div class="item-info">
+          <div class="item-name${it.done?' done':''}">${it.name}</div>
+          <div class="item-cat-tag">${em} ${cat}</div>
+          ${it.by?`<span class="item-by">✍️ ${it.by}</span>`:''}
+        </div>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="chQty('${it.id}',-1)">−</button>
+          <div class="qty-display">${it.qty}<span class="qty-unit">${it.unit}</span></div>
+          <button class="qty-btn" onclick="chQty('${it.id}',1)">+</button>
+        </div>
+        <button class="del-btn" onclick="del('${it.id}')">✕</button>
+      </div>`;
+    });
+    html+='</div>';
+  }
+  list.innerHTML=html;
+}
+render();
+</script>
+</body>
+</html>
